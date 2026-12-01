@@ -114,6 +114,19 @@ export function testVaultImports(browserType, isDesktopApp) {
           const cancelled = await failure(
             render("...@shared\n...@loop", "Note.md", controller.signal)
           );
+          const linkSvg = `<svg xmlns="http://www.w3.org/2000/svg">
+            <a href="[[My Note]]"><text>a</text></a>
+            <a href="[[Folder/Target|Alias]]"><text>b</text></a>
+            <a href="Plain Note"><text>c</text></a>
+            <a href="https://d2lang.com"><text>d</text></a>
+          </svg>`;
+          const linkDoc = new DOMParser().parseFromString(linkSvg, "image/svg+xml");
+          plugin.processor.formatLinks(linkDoc.documentElement);
+          const formattedLinks = Array.from(linkDoc.querySelectorAll("a"), (el) => ({
+            href: el.getAttribute("href"),
+            dataHref: el.getAttribute("data-href"),
+            internal: el.classList.contains("internal-link"),
+          }));
           return {
             nested: labels(nested),
             root: labels(root),
@@ -126,6 +139,7 @@ export function testVaultImports(browserType, isDesktopApp) {
             readsBeforeCancel,
             requested,
             settings: plugin.settings,
+            formattedLinks,
           };
         } finally {
           plugin.onunload();
@@ -155,6 +169,16 @@ export function testVaultImports(browserType, isDesktopApp) {
       assert.equal(actual.settings.sketch, false);
       assert.equal("d2Path" in actual.settings, false);
       assert.equal("apiToken" in actual.settings, false);
+      assert.deepEqual(actual.formattedLinks, [
+        { href: "[[My Note]]", dataHref: "My Note", internal: true },
+        {
+          href: "[[Folder/Target|Alias]]",
+          dataHref: "Folder/Target",
+          internal: true,
+        },
+        { href: "Plain Note", dataHref: "Plain Note", internal: true },
+        { href: "https://d2lang.com", dataHref: null, internal: false },
+      ]);
     }
   );
 }
