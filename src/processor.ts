@@ -71,6 +71,10 @@ export class D2Processor {
     return this.pendingSave;
   }
 
+  formatLinks(svgEl: HTMLElement) {
+    formatSVGLinks(svgEl);
+  }
+
   dispose() {
     for (const block of this.blocks.values()) block.cancel();
     this.blocks.clear();
@@ -113,29 +117,8 @@ class DiagramBlock extends MarkdownRenderChild {
     this.owner.remove(this.containerEl);
   }
 
-  isValidUrl = (urlString: string) => {
-    let url;
-    try {
-      url = new URL(urlString);
-    } catch (e) {
-      return false;
-    }
-    return url.protocol === "http:" || url.protocol === "https:";
-  };
-
   formatLinks = (svgEl: HTMLElement) => {
-    // Add attributes to <a> tags to make them Obsidian compatible :
-    const links = svgEl.querySelectorAll("a");
-    links.forEach((link: HTMLElement) => {
-      const href = link.getAttribute("href") ?? "";
-      // Check for internal link
-      if (!this.isValidUrl(href)) {
-        link.classList.add("internal-link");
-        link.setAttribute("data-href", href);
-        link.setAttribute("target", "_blank");
-        link.setAttribute("rel", "noopener");
-      }
-    });
+    formatSVGLinks(svgEl);
   };
 
   sanitizeSVGIDs = (svgEl: HTMLElement, docID: string): string => {
@@ -214,4 +197,32 @@ class DiagramBlock extends MarkdownRenderChild {
       if (this.previousImage) this.insertImage(this.previousImage, el, this.docId);
     }
   }
+}
+
+function isValidUrl(urlString: string): boolean {
+  let url;
+  try {
+    url = new URL(urlString);
+  } catch (e) {
+    return false;
+  }
+  return url.protocol === "http:" || url.protocol === "https:";
+}
+
+function formatSVGLinks(svgEl: HTMLElement) {
+  // Add attributes to <a> tags to make them Obsidian compatible:
+  const links = svgEl.querySelectorAll("a");
+  links.forEach((link: HTMLElement) => {
+    const href = link.getAttribute("href") ?? "";
+    if (isValidUrl(href)) return;
+
+    // Strip Obsidian "[[Internal Link]]" or "[[Internal Link|Alias]]" syntax
+    const internalLink = href.match(/^\[\[([^\]|]+)(?:\|[^\]]+)?]]$/);
+    const dataHref = internalLink ? internalLink[1] : href;
+
+    link.classList.add("internal-link");
+    link.setAttribute("data-href", dataHref);
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener");
+  });
 }
