@@ -20,7 +20,7 @@ https://user-images.githubusercontent.com/6413609/205414613-5b2559f1-0645-4432-b
 
 In Obsidian, open **Settings → Community plugins → Browse**, search for **D2**, then select **Install** and **Enable**.
 
-Write a fenced `d2` block in a note to see it rendered in Live Preview or Reading view. The plugin bundles D2.js, including the Dagre, ELK, and TALA layouts. Rendering and formatting work offline on desktop, iPhone, iPad, and Android with just the plugin installed.
+Write a fenced `d2` block in a note to see it rendered in Live Preview or Reading view. The plugin bundles D2.js, with TALA and ELK available as layout overrides. Rendering and formatting work offline on desktop, iPhone, iPad, and Android with just the plugin installed.
 
 To format the D2 source, place the cursor in the block while editing the note and run **D2: Format D2 Block** from the command palette. The command also works offline on mobile.
 
@@ -61,7 +61,7 @@ vars: {
 Hello -> World
 ```
 
-New vaults follow each diagram’s layout, theme, padding, and sketch settings.
+New vaults follow each diagram’s layout, theme, padding, and sketch settings. A vault that previously selected Dagre now follows the diagram’s layout and the bundled compiler default. Select TALA or ELK to override it.
 Existing vaults keep their saved overrides. To follow the diagram for an option,
 choose **Use diagram setting** for layout or sketch, or clear the theme ID or padding.
 

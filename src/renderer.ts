@@ -22,10 +22,7 @@ export class D2Renderer {
       sourcePath,
       signal,
       {
-        layout:
-          layout === "elk" || layout === "tala" || layout === "dagre"
-            ? layout
-            : undefined,
+        layout: layout === "elk" || layout === "tala" ? layout : undefined,
         themeID: settings.theme ?? undefined,
         pad: settings.pad ?? undefined,
         sketch: settings.sketch ?? undefined,
