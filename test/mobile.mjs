@@ -103,19 +103,19 @@ test(
             );
           };
           const results = [];
-          for (const layout of ["dagre", "elk", "tala"]) results.push(await draw(layout));
+          for (const layout of ["elk", "tala"]) results.push(await draw(layout));
           return results;
         } finally {
           plugin.onunload();
         }
       });
-      for (const [i, layout] of ["dagre", "elk", "tala"].entries()) {
+      for (const [i, layout] of ["elk", "tala"].entries()) {
         assert.ok(labels[i].includes(layout), `Missing ${layout} diagram label`);
       }
 
       const appearance = await page.evaluate(async () => {
         const plugin = new window.module.exports.default();
-        const oldSettings = { layoutEngine: "dagre", theme: 0, pad: 0, sketch: false };
+        const oldSettings = { layoutEngine: "tala", theme: 0, pad: 0, sketch: false };
         const example = { layoutEngine: "elk", theme: 4, pad: 7, sketch: true };
         const source = "a -> b\na -> c";
         const configured =
@@ -138,12 +138,18 @@ test(
           const explicit = await draw(source, example);
           plugin.loadData = async () => oldSettings;
           await plugin.loadSettings();
-          return { fromDiagram, explicit, overridden: await draw(configured), plain: await draw(source) };
+          const overridden = await draw(configured);
+          const plain = await draw(source);
+          plugin.loadData = async () => ({ layoutEngine: "dagre" });
+          await plugin.loadSettings();
+          return { fromDiagram, explicit, overridden, plain, migrated: await draw(configured), migratedLayout: plugin.settings.layoutEngine };
         } finally {
           plugin.onunload();
         }
       });
       assert.deepEqual(appearance.fromDiagram, appearance.explicit);
+      assert.equal(appearance.migratedLayout, null);
+      assert.deepEqual(appearance.migrated, appearance.fromDiagram);
       assert.deepEqual(appearance.overridden, appearance.plain);
       assert.notEqual(appearance.fromDiagram.bounds, appearance.overridden.bounds);
       assert.notEqual(appearance.fromDiagram.stroke, appearance.overridden.stroke);

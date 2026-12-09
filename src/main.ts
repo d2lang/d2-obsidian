@@ -28,6 +28,7 @@ export default class D2Plugin extends Plugin {
   async loadSettings() {
     const { d2Path, apiToken, ...saved } = (await this.loadData()) ?? {};
     this.settings = { ...DEFAULT_SETTINGS, ...saved };
+    if (this.settings.layoutEngine === "dagre") this.settings.layoutEngine = null;
   }
 
   async saveSettings() {

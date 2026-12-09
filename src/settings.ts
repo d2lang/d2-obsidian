@@ -42,7 +42,6 @@ export class D2SettingsTab extends PluginSettingTab {
       .addDropdown((dropdown) => {
         dropdown
           .addOption("", "Use diagram setting")
-          .addOption(LAYOUT_ENGINES.DAGRE.value, LAYOUT_ENGINES.DAGRE.label)
           .addOption(LAYOUT_ENGINES.ELK.value, LAYOUT_ENGINES.ELK.label)
           .addOption(LAYOUT_ENGINES.TALA.value, LAYOUT_ENGINES.TALA.label)
           .setValue(this.plugin.settings.layoutEngine ?? "")
