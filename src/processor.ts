@@ -140,14 +140,12 @@ class DiagramBlock extends MarkdownRenderChild {
   insertImage(image: string, el: HTMLElement, docId: string) {
     const parser = new DOMParser();
     const svg = parser.parseFromString(image, "image/svg+xml");
-    const containerEl = el.createDiv();
-
+    const containerEl = el.createDiv({ cls: "D2__Inline" });
+    containerEl.style.setProperty(
+      "--d2-height",
+      `${this.owner.plugin.settings.containerHeight}px`
+    );
     const svgEl = svg.documentElement;
-    svgEl.style.maxHeight = `${this.owner.plugin.settings.containerHeight}px`;
-    svgEl.style.maxWidth = "100%";
-    svgEl.style.height = "fit-content";
-    svgEl.style.width = "fit-content";
-
     this.formatLinks(svgEl);
     containerEl.innerHTML = this.sanitizeSVGIDs(svgEl, docId);
     return containerEl.querySelector("svg");

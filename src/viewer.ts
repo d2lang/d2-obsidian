@@ -2,6 +2,11 @@ import { App, Modal, Platform } from "obsidian";
 
 type Point = { x: number; y: number };
 
+// Use the same zoom steps for the toolbar, keyboard and wheel.
+const zoomStep = 1.25;
+const maxZoom = 8;
+const panFraction = 0.1; // Ten arrow presses traverse a viewport.
+
 // Use the rendered SVG itself. A second copy would duplicate marker, mask and
 // animation IDs. Keep its place in the note so closing won't move the reader.
 export class DiagramViewer extends Modal {
@@ -40,7 +45,6 @@ export class DiagramViewer extends Modal {
       y = 0;
     let w = 0,
       h = 0;
-    const max = 8;
     const center = (): Point => ({ x: w / 2, y: h / 2 });
     const limit = (offset: number, space: number) =>
       space >= 0 ? space / 2 : Math.min(0, Math.max(space, offset));
@@ -48,7 +52,7 @@ export class DiagramViewer extends Modal {
     // Keep the diagram point under the cursor (or pinch midpoint) stationary
     // while zooming. Center a short axis, clamp a long one to its edges.
     function move(target: number, from = center(), to = from) {
-      const next = Math.min(max, Math.max(fit, target));
+      const next = Math.min(maxZoom, Math.max(fit, target));
       x = limit(to.x - (from.x - x) * (next / scale), w - width * next);
       y = limit(to.y - (from.y - y) * (next / scale), h - height * next);
       scale = next;
@@ -57,7 +61,7 @@ export class DiagramViewer extends Modal {
       paper.style.transform = `translate(${x}px, ${y}px)`;
       percent.textContent = scale < 0.01 ? "<1%" : `${Math.round(scale * 100)}%`;
       zoomOut.disabled = scale === fit;
-      zoomIn.disabled = scale === max;
+      zoomIn.disabled = scale === maxZoom;
     }
 
     function button(text: string, label: string, run: () => void) {
@@ -67,10 +71,10 @@ export class DiagramViewer extends Modal {
       el.onclick = run;
       return el;
     }
-    const zoomOut = button("−", "Zoom out", () => move(scale / 1.25));
+    const zoomOut = button("−", "Zoom out", () => move(scale / zoomStep));
     const percent = controls.createEl("output");
     percent.setAttribute("aria-label", "Zoom");
-    const zoomIn = button("+", "Zoom in", () => move(scale * 1.25));
+    const zoomIn = button("+", "Zoom in", () => move(scale * zoomStep));
     button("Fit", "Fit diagram", () => move(fit));
     button("100%", "Actual size", () => move(1));
     if (!Platform.isDesktopApp) button("Done", "Close diagram", this.dismiss);
@@ -96,8 +100,15 @@ export class DiagramViewer extends Modal {
       "wheel",
       (e) => {
         e.preventDefault();
-        const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? h : 1);
-        move(scale * Math.exp(-pixels * 0.002), local(e));
+        // Treat a wheel notch (three lines or roughly 100 CSS pixels) as
+        // one zoom step. Trackpads can send fractional steps.
+        const unitsPerStep =
+          e.deltaMode === e.DOM_DELTA_PIXEL
+            ? 100
+            : e.deltaMode === e.DOM_DELTA_LINE
+            ? 3
+            : 1;
+        move(scale * zoomStep ** (-e.deltaY / unitsPerStep), local(e));
       },
       { passive: false }
     );
@@ -139,10 +150,10 @@ export class DiagramViewer extends Modal {
       switch (e.key) {
         case "+":
         case "=":
-          target *= 1.25;
+          target *= zoomStep;
           break;
         case "-":
-          target /= 1.25;
+          target /= zoomStep;
           break;
         case "0":
           target = fit;
@@ -151,16 +162,16 @@ export class DiagramViewer extends Modal {
           target = 1;
           break;
         case "ArrowLeft":
-          to.x += 48;
+          to.x += w * panFraction;
           break;
         case "ArrowRight":
-          to.x -= 48;
+          to.x -= w * panFraction;
           break;
         case "ArrowUp":
-          to.y += 48;
+          to.y += h * panFraction;
           break;
         case "ArrowDown":
-          to.y -= 48;
+          to.y -= h * panFraction;
           break;
         default:
           return;

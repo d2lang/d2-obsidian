@@ -21,7 +21,12 @@ export function testViewer(browserType, isDesktopApp) {
       await setupNote(page, isDesktopApp);
       await page.addStyleTag({ path: "styles.css" });
       await page.addStyleTag({
-        content: ".modal { box-sizing: border-box; padding: 12px; }",
+        content: `.modal {
+          display: flex; flex-direction: column; box-sizing: border-box;
+          --modal-max-width: 90vw; --modal-max-height: 84vh;
+          --size-4-1: 4px; --size-4-3: 12px; --input-height: 32px;
+          padding: var(--size-4-3);
+        }`,
       });
       const width = await page.evaluate(async () => {
         const plugin = new window.module.exports.default();
@@ -46,10 +51,16 @@ export function testViewer(browserType, isDesktopApp) {
         return svg.viewBox.baseVal.width;
       });
       const expand = page.getByRole("button", { name: "Expand" });
+      const inline = page.locator(".D2__Inline > svg");
+      const original = await inline.boundingBox();
       await expand.click();
       const view = page.locator(".D2__Viewport");
       const box = () => view.locator(".D2__Paper > svg").boundingBox();
       const viewport = await view.boundingBox();
+      const modal = await page.locator(".D2__Viewer").boundingBox();
+      const screen = page.viewportSize();
+      assert.ok(Math.abs(modal.width - screen.width * 0.9) < 1);
+      assert.ok(Math.abs(modal.height - screen.height * 0.84) < 1);
       const fit = await box();
       assert.ok(fit.width <= viewport.width + 1 && fit.width < width / 2);
       assert.equal(
@@ -64,7 +75,7 @@ export function testViewer(browserType, isDesktopApp) {
       await view.focus();
       const actual = await box();
       await page.keyboard.press("ArrowRight");
-      assert.ok(Math.abs((await box()).x - actual.x + 48) < 1);
+      assert.ok(Math.abs((await box()).x - actual.x + viewport.width / 10) < 1);
       await page.keyboard.press("0");
       assert.ok(Math.abs((await box()).width - fit.width) < 1);
       const cx = viewport.x + viewport.width / 2;
@@ -129,6 +140,9 @@ export function testViewer(browserType, isDesktopApp) {
           return note.querySelector("svg") === svg && svg.outerHTML === original;
         });
       assert.ok(await restored());
+      assert.ok((await inline.boundingBox()).width <= page.viewportSize().width);
+      await page.setViewportSize(screen);
+      assert.deepEqual(await inline.boundingBox(), original);
       await expand.click();
       await page.evaluate(() => window.block.onunload());
       assert.equal(await view.count(), 0);

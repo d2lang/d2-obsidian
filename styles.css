@@ -42,14 +42,17 @@
   }
 }
 
-.modal.D2__Viewer {
-  display: flex;
-  flex-direction: column;
-  width: 96vw;
-  height: 92vh;
-  height: 92dvh;
+.D2__Inline > svg {
+  width: fit-content;
+  height: fit-content;
   max-width: 100%;
-  max-height: 100%;
+  max-height: var(--d2-height);
+}
+
+/* Use the largest dialog allowed by the current theme. */
+.modal.D2__Viewer {
+  width: var(--modal-max-width, 100%);
+  height: var(--modal-max-height, 100%);
 }
 
 .D2__Viewer .modal-content {
@@ -57,7 +60,7 @@
   flex-direction: column;
   min-height: 0;
   flex: 1;
-  gap: 12px;
+  gap: var(--size-4-3);
 }
 
 .D2__Controls {
@@ -65,16 +68,15 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--size-4-1);
 }
 
 .D2__Controls button {
   width: auto;
-  min-width: 36px;
+  min-width: var(--input-height);
 }
 
 .D2__Controls output {
-  min-width: 5ch;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -102,11 +104,10 @@
   pointer-events: none;
 }
 
-/* Override the inline size limits only while the diagram is expanded. */
 .D2__Paper > svg {
   display: block;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
 }
