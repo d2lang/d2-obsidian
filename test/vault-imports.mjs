@@ -51,6 +51,7 @@ export function testVaultImports(browserType, isDesktopApp) {
             TFile,
             Platform: { isDesktopApp },
             addIcon() {},
+            Modal: class {},
             PluginSettingTab: class {},
             MarkdownRenderChild: class {},
             Plugin: class {

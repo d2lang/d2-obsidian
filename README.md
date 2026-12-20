@@ -24,6 +24,8 @@ Write a fenced `d2` block in a note to see it rendered in Live Preview or Readin
 
 To format the D2 source, place the cursor in the block while editing the note and run **D2: Format D2 Block** from the command palette. The command also works offline on mobile.
 
+Select **Expand** below a diagram. Scroll or pinch to zoom, and drag to pan. **Fit** shows the whole diagram again. You can also use **+**, **−**, the arrow keys, and **0** to fit.
+
 Select **Save SVG** below a diagram to save a copy in the vault’s configured attachment folder. Each save gets its own filename. On Obsidian versions before 1.5.7, the copy is saved beside the note.
 
 Diagrams can import other `.d2` files in the vault. For example, `...@shared` loads `shared.d2` beside the note. Nested imports resolve relative to the importing file. Select **Recompile** after editing an imported file.

@@ -7,6 +7,7 @@ import {
 import debounce from "lodash.debounce";
 
 import type D2Plugin from "./main";
+import { DiagramViewer } from "./viewer";
 import { D2Renderer } from "./renderer";
 
 export class D2Processor {
@@ -139,16 +140,15 @@ class DiagramBlock extends MarkdownRenderChild {
   insertImage(image: string, el: HTMLElement, docId: string) {
     const parser = new DOMParser();
     const svg = parser.parseFromString(image, "image/svg+xml");
-    const containerEl = el.createDiv();
-
+    const containerEl = el.createDiv({ cls: "D2__Inline" });
+    containerEl.style.setProperty(
+      "--d2-height",
+      `${this.owner.plugin.settings.containerHeight}px`
+    );
     const svgEl = svg.documentElement;
-    svgEl.style.maxHeight = `${this.owner.plugin.settings.containerHeight}px`;
-    svgEl.style.maxWidth = "100%";
-    svgEl.style.height = "fit-content";
-    svgEl.style.width = "fit-content";
-
     this.formatLinks(svgEl);
     containerEl.innerHTML = this.sanitizeSVGIDs(svgEl, docId);
+    return containerEl.querySelector("svg");
   }
 
   private async render(source: string, sourcePath: string, signal: AbortSignal) {
@@ -163,9 +163,17 @@ class DiagramBlock extends MarkdownRenderChild {
       if (signal.aborted) return;
       el.empty();
       this.previousImage = image;
-      this.insertImage(image, el, this.docId);
+      const svg = this.insertImage(image, el, this.docId);
 
       const actions = el.createDiv({ cls: "D2__Actions" });
+      if (svg && svg.viewBox.baseVal.width > 0 && svg.viewBox.baseVal.height > 0) {
+        const expand = new ButtonComponent(actions).setIcon("maximize").onClick((e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          new DiagramViewer(this.owner.plugin.app, svg, signal).open();
+        });
+        expand.buttonEl.createEl("span", { text: "Expand" });
+      }
       const button = new ButtonComponent(actions).setIcon("recompile").onClick((e) => {
         e.preventDefault();
         e.stopPropagation();

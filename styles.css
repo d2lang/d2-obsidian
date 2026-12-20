@@ -17,19 +17,19 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--size-4-1, 4px);
-  margin-top: var(--size-4-1, 4px);
+  gap: var(--size-4-1);
+  margin-top: var(--size-4-1);
 }
 
 .D2__Actions button {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--size-4-1);
 }
 
 .D2__Actions .svg-icon {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-xs, 1em);
+  height: var(--icon-xs, 1em);
 }
 
 .block-language-d2 {
@@ -40,4 +40,81 @@
   .D2__Actions {
     display: none;
   }
+}
+
+.D2__Inline > svg {
+  width: fit-content;
+  height: fit-content;
+  max-width: 100%;
+  max-height: var(--d2-height);
+}
+
+.D2__Placeholder {
+  height: var(--d2-inline-height);
+}
+
+/* Use the largest dialog allowed by the current theme. */
+.modal.D2__Viewer {
+  width: var(--modal-max-width, 100%);
+  height: var(--modal-max-height, 100%);
+}
+
+.D2__Viewer .modal-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  gap: var(--size-4-3);
+}
+
+.D2__Controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-4-1);
+}
+
+.D2__Controls button {
+  width: auto;
+  min-width: var(--input-height);
+}
+
+.D2__Controls output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.D2__Viewport {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.D2__Viewport:active {
+  cursor: grabbing;
+}
+
+.D2__Paper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--d2-width);
+  height: var(--d2-height);
+  transform: var(--d2-position);
+  pointer-events: none;
+}
+
+.D2__Paper > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
 }
