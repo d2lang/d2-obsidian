@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { webkit } from "playwright-core";
 import { testVaultImports } from "./vault-imports.mjs";
+import { setupNote } from "./note.mjs";
+import { testViewer } from "./viewer.mjs";
 
 testVaultImports(webkit, false);
+testViewer(webkit, false);
 
 test(
   "the release bundle renders and formats offline in WebKit",
@@ -12,79 +15,7 @@ test(
     const browser = await webkit.launch();
     try {
       const page = await browser.newPage();
-      await page.route("https://obsidian.test/", (route) =>
-        route.fulfill({ contentType: "text/html", body: "<body></body>" })
-      );
-      await page.goto("https://obsidian.test/");
-      await page.context().setOffline(true);
-
-      await page.evaluate(() => {
-        HTMLElement.prototype.createEl = function (tag, options = {}) {
-          const child = document.createElement(tag);
-          child.textContent = options.text || "";
-          this.appendChild(child);
-          return child;
-        };
-        HTMLElement.prototype.createDiv = function (options) {
-          return this.createEl("div", options);
-        };
-        HTMLElement.prototype.empty = function () {
-          this.replaceChildren();
-        };
-
-        window.module = { exports: {} };
-        window.notices = [];
-        window.require = (name) => {
-          if (name !== "obsidian") throw new Error(`Mobile cannot load ${name}`);
-          return {
-            Platform: { isDesktopApp: false },
-            addIcon() {},
-            Notice: class {
-              constructor(message) {
-                window.notices.push(message);
-              }
-            },
-            Plugin: class {
-              async loadData() {
-                return null;
-              }
-              addSettingTab() {}
-              registerMarkdownCodeBlockProcessor(_name, callback) {
-                this.draw = callback;
-              }
-              addCommand(command) {
-                this.command = command;
-              }
-            },
-            PluginSettingTab: class {},
-            MarkdownRenderChild: class {
-              constructor(el) {
-                this.containerEl = el;
-              }
-            },
-            ButtonComponent: class {
-              constructor(el) {
-                this.buttonEl = el.createEl("button");
-              }
-              setClass() {
-                return this;
-              }
-              setDisabled(disabled) {
-                this.buttonEl.disabled = disabled;
-                return this;
-              }
-              setIcon() {
-                return this;
-              }
-              onClick(handler) {
-                this.buttonEl.onclick = handler;
-                return this;
-              }
-            },
-          };
-        };
-      });
-      await page.addScriptTag({ path: "main.js" });
+      await setupNote(page, false);
       const labels = await page.evaluate(async () => {
         const plugin = new window.module.exports.default();
         await plugin.onload();
