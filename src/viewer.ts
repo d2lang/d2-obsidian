@@ -1,4 +1,4 @@
-import { App, Modal, Platform } from "obsidian";
+import { App, ButtonComponent, Modal, Platform } from "obsidian";
 
 type Point = { x: number; y: number };
 
@@ -21,8 +21,8 @@ export class DiagramViewer extends Modal {
   onOpen() {
     if (this.signal.aborted) return this.close();
     this.signal.addEventListener("abort", this.dismiss);
-    this.modalEl.classList.add("D2__Viewer");
-    this.titleEl.textContent = "D2 diagram";
+    this.modalEl.addClass("D2__Viewer");
+    this.titleEl.setText("D2 diagram");
     const controls = this.contentEl.createDiv({ cls: "D2__Controls" });
     const view = this.contentEl.createDiv({ cls: "D2__Viewport" });
     view.tabIndex = 0;
@@ -35,7 +35,11 @@ export class DiagramViewer extends Modal {
     paper.setAttribute("inert", "");
     const { width, height } = this.svg.viewBox.baseVal;
     this.placeholder = this.svg.ownerDocument.createElement("div");
-    this.placeholder.style.height = `${this.svg.parentElement!.offsetHeight}px`;
+    this.placeholder.addClass("D2__Placeholder");
+    this.placeholder.style.setProperty(
+      "--d2-inline-height",
+      `${this.svg.parentElement!.offsetHeight}px`
+    );
     this.svg.replaceWith(this.placeholder);
     paper.appendChild(this.svg);
 
@@ -56,20 +60,22 @@ export class DiagramViewer extends Modal {
       x = limit(to.x - (from.x - x) * (next / scale), w - width * next);
       y = limit(to.y - (from.y - y) * (next / scale), h - height * next);
       scale = next;
-      paper.style.width = `${width * scale}px`;
-      paper.style.height = `${height * scale}px`;
-      paper.style.transform = `translate(${x}px, ${y}px)`;
+      paper.style.setProperty("--d2-width", `${width * scale}px`);
+      paper.style.setProperty("--d2-height", `${height * scale}px`);
+      paper.style.setProperty("--d2-position", `translate(${x}px, ${y}px)`);
       percent.textContent = scale < 0.01 ? "<1%" : `${Math.round(scale * 100)}%`;
-      zoomOut.disabled = scale === fit;
-      zoomIn.disabled = scale === maxZoom;
+      zoomOut.setDisabled(scale === fit);
+      zoomIn.setDisabled(scale === maxZoom);
     }
 
     function button(text: string, label: string, run: () => void) {
-      const el = controls.createEl("button", { text });
-      el.type = "button";
-      el.setAttribute("aria-label", label);
-      el.onclick = run;
-      return el;
+      const control = new ButtonComponent(controls)
+        .setButtonText(text)
+        .setTooltip(label)
+        .onClick(run);
+      control.buttonEl.type = "button";
+      control.buttonEl.setAttribute("aria-label", label);
+      return control;
     }
     const zoomOut = button("−", "Zoom out", () => move(scale / zoomStep));
     const percent = controls.createEl("output");
@@ -115,7 +121,10 @@ export class DiagramViewer extends Modal {
 
     const pointers = new Map<number, Point>();
     const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-    const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    const midpoint = (a: Point, b: Point) => ({
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+    });
     view.onpointerdown = (e) => {
       if (e.button !== 0 || pointers.size >= 2) return;
       view.focus({ preventScroll: true });

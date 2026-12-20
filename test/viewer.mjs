@@ -21,10 +21,11 @@ export function testViewer(browserType, isDesktopApp) {
       await setupNote(page, isDesktopApp);
       await page.addStyleTag({ path: "styles.css" });
       await page.addStyleTag({
-        content: `.modal {
+        content: `body { --icon-xs: 17px; --size-4-1: 7px; }
+        .modal {
           display: flex; flex-direction: column; box-sizing: border-box;
           --modal-max-width: 90vw; --modal-max-height: 84vh;
-          --size-4-1: 4px; --size-4-3: 12px; --input-height: 32px;
+          --size-4-3: 12px; --input-height: 36px;
           padding: var(--size-4-3);
         }`,
       });
@@ -53,6 +54,8 @@ export function testViewer(browserType, isDesktopApp) {
       const expand = page.getByRole("button", { name: "Expand" });
       const inline = page.locator(".D2__Inline > svg");
       const original = await inline.boundingBox();
+      assert.equal(await expand.evaluate((el) => getComputedStyle(el).gap), "7px");
+      assert.equal((await expand.locator(".svg-icon").boundingBox()).width, 17);
       await expand.click();
       const view = page.locator(".D2__Viewport");
       const box = () => view.locator(".D2__Paper > svg").boundingBox();
@@ -61,6 +64,19 @@ export function testViewer(browserType, isDesktopApp) {
       const screen = page.viewportSize();
       assert.ok(Math.abs(modal.width - screen.width * 0.9) < 1);
       assert.ok(Math.abs(modal.height - screen.height * 0.84) < 1);
+      const out = page.getByRole("button", { name: "Zoom out" });
+      const zoomIn = page.getByRole("button", { name: "Zoom in" });
+      assert.equal(await out.isDisabled(), true);
+      assert.equal(await zoomIn.getAttribute("title"), "Zoom in");
+      assert.equal(await out.evaluate((el) => getComputedStyle(el).minWidth), "36px");
+      assert.equal(
+        await page.locator(".D2__Controls").evaluate((el) => getComputedStyle(el).gap),
+        "7px"
+      );
+      assert.equal(
+        (await page.locator(".D2__Placeholder").boundingBox()).height,
+        Math.round(original.height)
+      );
       const fit = await box();
       assert.ok(fit.width <= viewport.width + 1 && fit.width < width / 2);
       assert.equal(
@@ -69,6 +85,11 @@ export function testViewer(browserType, isDesktopApp) {
         ),
         true
       );
+      await zoomIn.click();
+      assert.ok((await box()).width > fit.width);
+      assert.equal(await out.isDisabled(), false);
+      await out.click();
+      assert.ok(Math.abs((await box()).width - fit.width) < 1);
       await page.getByRole("button", { name: "Actual size" }).click();
       assert.ok(Math.abs((await box()).width - width) < 1);
 

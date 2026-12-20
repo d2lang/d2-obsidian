@@ -16,6 +16,12 @@ export async function setupNote(page, isDesktopApp) {
     HTMLElement.prototype.createDiv = function (options) {
       return this.createEl("div", options);
     };
+    HTMLElement.prototype.addClass = function (...classes) {
+      this.classList.add(...classes);
+    };
+    HTMLElement.prototype.setText = function (text) {
+      this.textContent = text;
+    };
     HTMLElement.prototype.empty = function () {
       this.replaceChildren();
     };
@@ -75,7 +81,19 @@ export async function setupNote(page, isDesktopApp) {
             this.buttonEl.disabled = disabled;
             return this;
           }
+          setButtonText(text) {
+            this.buttonEl.textContent = text;
+            return this;
+          }
+          setTooltip(label) {
+            this.buttonEl.setAttribute("title", label);
+            return this;
+          }
           setIcon() {
+            const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            icon.classList.add("svg-icon");
+            icon.setAttribute("aria-hidden", "true");
+            this.buttonEl.appendChild(icon);
             return this;
           }
           onClick(handler) {

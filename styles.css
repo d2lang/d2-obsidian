@@ -17,19 +17,19 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--size-4-1, 4px);
-  margin-top: var(--size-4-1, 4px);
+  gap: var(--size-4-1);
+  margin-top: var(--size-4-1);
 }
 
 .D2__Actions button {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--size-4-1);
 }
 
 .D2__Actions .svg-icon {
-  width: 14px;
-  height: 14px;
+  width: var(--icon-xs, 1em);
+  height: var(--icon-xs, 1em);
 }
 
 .block-language-d2 {
@@ -47,6 +47,10 @@
   height: fit-content;
   max-width: 100%;
   max-height: var(--d2-height);
+}
+
+.D2__Placeholder {
+  height: var(--d2-inline-height);
 }
 
 /* Use the largest dialog allowed by the current theme. */
@@ -101,6 +105,9 @@
   position: absolute;
   left: 0;
   top: 0;
+  width: var(--d2-width);
+  height: var(--d2-height);
+  transform: var(--d2-position);
   pointer-events: none;
 }
 
